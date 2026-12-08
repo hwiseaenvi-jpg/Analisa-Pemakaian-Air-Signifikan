@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Analisa Pemakaian Air Signifikan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Sans+3:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: left sidebar menu (top tabs on phones), one shared period bar, one working panel per menu item */
+:root{
+  --bg:#f3f6f7; --surface:#ffffff; --surface-2:#e9eff1; --ink:#0f2a33; --muted:#5a6f77; --line:#c9d6db;
+  --accent:#0b6e8a; --accent-ink:#ffffff; --accent-soft:#d6ecf2;
+  --well:#92D050; --well-ink:#1b2a10; --rain:#9DC3E6; --rain-ink:#0d2238;
+  --good:#2e7d4f; --warn:#b26a00; --bad:#b3261e; --plan:#00A0E0;
+  --f-display:"Archivo","Segoe UI",Arial,sans-serif; --f-body:"Source Sans 3","Segoe UI",Arial,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --r:6px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c1a1f; --surface:#132730; --surface-2:#1a3340; --ink:#e3eef1; --muted:#93a9b1; --line:#2b4653;
+  --accent:#4cc1de; --accent-ink:#06222b; --accent-soft:#16404d; --good:#6fcf97; --warn:#f2b45a; --bad:#ff8a80; --plan:#4cc1de; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1a1f; --surface:#132730; --surface-2:#1a3340; --ink:#e3eef1; --muted:#93a9b1; --line:#2b4653;
+  --accent:#4cc1de; --accent-ink:#06222b; --accent-soft:#16404d; --good:#6fcf97; --warn:#f2b45a; --bad:#ff8a80; --plan:#4cc1de; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.shell{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+aside.side{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;height:calc(100vh - env(safe-area-inset-top,0px));overflow-y:auto;z-index:5;background:var(--surface);border-right:1px solid var(--line);padding-block:20px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:14px;display:flex;flex-direction:column;gap:20px}
+.brand{display:grid;gap:6px;padding-inline:6px}
+.brand h1{font-family:var(--f-display);font-weight:800;font-size:1.12rem;line-height:1.25;margin:0;letter-spacing:.01em;text-wrap:balance}
+.brand .doc{font-family:var(--f-mono);font-size:.7rem;color:var(--muted)}
+.status{font-size:.78rem;color:var(--muted);padding-inline:6px;margin-top:auto}
+.status.err{color:var(--bad)}
+.navlab{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;padding-inline:6px;margin-bottom:-12px}
+nav.tabs{display:flex;flex-direction:column;gap:2px}
+nav.tabs a{font-family:var(--f-display);font-weight:600;font-size:.92rem;color:var(--muted);text-decoration:none;padding:9px 12px;border-left:3px solid transparent;border-radius:0 var(--r) var(--r) 0;white-space:nowrap}
+nav.tabs a:hover{background:var(--surface-2);color:var(--ink)}
+nav.tabs a[aria-current="page"]{color:var(--ink);background:var(--accent-soft);border-left-color:var(--accent)}
+.shell>main.wrap{margin:0;width:100%}
+@media (max-width:760px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  aside.side{height:auto;border-right:0;border-bottom:1px solid var(--line);padding-block:12px 0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));gap:8px}
+  .brand{padding-inline:0}.status{padding-inline:0;margin-top:0}.navlab{display:none}
+  nav.tabs{flex-direction:row;overflow-x:auto}
+  nav.tabs a{border-left:0;border-bottom:3px solid transparent;border-radius:0}
+  nav.tabs a[aria-current="page"]{background:transparent;border-bottom-color:var(--accent)}
+}
+nav.tabs a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{padding-block:18px 48px;display:grid;gap:18px}
+.bar{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap}
+.bar label{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+select,input[type=month],input[type=number],input[type=text]{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:6px 10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.seg button{font:600 .85rem var(--f-body);border:0;background:var(--surface);color:var(--muted);padding:6px 12px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.btn{font:600 .88rem var(--f-body);border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:var(--r);padding:7px 14px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.danger{border-color:var(--bad);background:transparent;color:var(--bad)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.panel h2{font-family:var(--f-display);font-size:1.05rem;font-weight:700;margin:0 0 4px;text-wrap:balance}
+.panel .sub{color:var(--muted);font-size:.85rem;margin:0 0 12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:2px}
+.kpi .lab{font-size:.75rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+.kpi .val{font-family:var(--f-mono);font-size:1.6rem;font-weight:600;font-variant-numeric:tabular-nums}
+.kpi .val small{font-size:.8rem;color:var(--muted);font-weight:400}
+.kpi .day{font-family:var(--f-mono);font-size:.82rem;color:var(--muted)}
+.kpi .chip{justify-self:start;margin-top:4px}
+.kpi .sw{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:6px;vertical-align:0}
+.chip{display:inline-block;font-size:.75rem;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
+.chip.warn{color:var(--warn)} .chip.bad{color:var(--bad)} .chip.good{color:var(--good)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}
+@media (max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-family:var(--f-display);font-weight:600;font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;background:var(--surface);position:sticky;top:0}
+td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+tr.grp td{background:var(--surface-2);font-weight:700;font-family:var(--f-display);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+td.na{color:var(--muted)}
+.barcell{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.barcell i{display:block;height:6px;background:var(--accent);border-radius:3px;opacity:.75}
+.up{color:var(--bad)} .down{color:var(--good)}
+.trend svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.82rem;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:middle;background:var(--c)}
+.wb{max-width:820px;margin:0 auto}
+.wb svg{width:100%;height:auto;display:block;background:var(--surface)}
+.form-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+fieldset{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;margin:0;min-width:0}
+legend{font-family:var(--f-display);font-weight:700;font-size:.85rem;padding:0 6px}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;align-items:center;padding:3px 0}
+.frow label{font-size:.88rem}
+.frow input{width:100%;text-align:right;font-family:var(--f-mono)}
+.frow .hint{grid-column:1/-1;font-size:.72rem;color:var(--muted);margin-top:-2px}
+.formfoot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.calc{font-family:var(--f-mono);font-size:.85rem;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:32px 12px}
+.note{font-size:.8rem;color:var(--muted)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:var(--r);font-size:.9rem;z-index:20}
+.ops-table input{width:96px;text-align:right;font-family:var(--f-mono);padding:5px 8px}
+.ops-table input.unit{width:80px;text-align:left;font-family:var(--f-body)}
+.ops-table td{padding:4px 6px}
+.hbar{display:grid;grid-template-columns:110px minmax(0,1fr) 90px;gap:6px 10px;align-items:center;font-size:.88rem}
+.hbar .track{height:14px;background:var(--surface-2);border-radius:3px;overflow:hidden}
+.hbar .fill{height:100%;background:var(--accent)}
+.hbar .fill.hi{background:var(--warn)}
+.hbar .num{font-family:var(--f-mono);text-align:right;font-variant-numeric:tabular-nums}
+.defs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;font-size:.84rem;color:var(--muted)}
+.defs b{color:var(--ink);font-family:var(--f-mono);font-weight:600}
+.sigline{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+td.sigcell{color:var(--bad);font-weight:700;background:var(--surface-2)}
+.chip.sig{background:var(--bad);color:var(--surface)}
+.chip.rise{background:var(--warn);color:var(--surface)}
+.rise-mk{color:var(--warn);font-size:.7rem;margin-left:3px}
+.sigline+.sigline{margin-top:-6px}
+.login{display:grid;gap:6px;padding-inline:6px;font-size:.82rem}
+.login input{font:inherit;width:100%;padding:6px 8px}
+.login .who{color:var(--muted);word-break:break-all}
+.login .btn{padding:6px 10px;font-size:.82rem}
+@media (max-width:760px){.login{padding-inline:0;grid-template-columns:1fr 1fr auto;align-items:center}.login .who{grid-column:1/-1}}
+.confirm{display:inline-flex;gap:8px;align-items:center;font-size:.85rem}
+@media (prefers-reduced-motion:no-preference){.barcell i{transition:width .3s}}
+</style>
+</head>
+<body>
+
+<div class="shell">
+<aside class="side">
+    <div class="brand"><h1>Analisa Pemakaian Air Signifikan</h1><span class="doc">FM.IMS.HWI.024-01 · Pencatatan Data Air</span></div>
+    <span class="navlab">Menu</span>
+    <nav class="tabs" aria-label="Bagian">
+      <a href="#ringkasan" data-tab="ringkasan">Ringkasan</a>
+      <a href="#analisa" data-tab="analisa">Analisa Intensitas</a>
+      <a href="#balance" data-tab="balance">Water Balance</a>
+      <a href="#data" data-tab="data">Data per Meter</a>
+      <a href="#input" data-tab="input">Input Bulanan</a>
+    </nav>
+    <form class="login" id="loginBox" novalidate></form>
+    <div class="status" id="status" role="status">Menghubungkan ke database…</div>
+</aside>
+
+<main class="wrap">
+  <div class="bar" id="periodBar">
+    <label for="period">Periode</label>
+    <select id="period"></select>
+    <span class="note" id="periodDays"></span>
+  </div>
+
+  <section id="tab-ringkasan" data-panel="ringkasan">
+    <div style="display:grid;gap:18px">
+      <div class="kpis" id="kpis"></div>
+      <div class="grid2">
+        <div class="panel trend">
+          <h2>Tren bulanan</h2>
+          <p class="sub">Pengambilan air tanah, PAH dan pemakaian aktual (m³/bulan)</p>
+          <div id="trend"></div>
+          <div class="legend" id="trendLegend"></div>
+        </div>
+        <div class="panel">
+          <h2>Pengambilan per sumur</h2>
+          <p class="sub" id="wellSub"></p>
+          <div class="scroll"><table id="wellTable"></table></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pemakaian air signifikan</h2>
+        <p class="sub">Kriteria 1 – <b>Porsi signifikan</b>: pemakaian lebih dari 10% dari total pemakaian aktual pabrik pada bulan tersebut.<br>Kriteria 2 – <b>Naik signifikan</b>: pemakaian naik lebih dari 5% dibanding bulan sebelumnya.</p>
+        <div class="sigline" id="sigNow"></div>
+        <div class="sigline" id="riseNow"></div>
+        <div class="scroll"><table id="sigTable"></table></div>
+        <p class="note" style="margin:10px 0 0">Angka = porsi pemakaian (%) dari total pemakaian aktual bulan itu. Sel merah = porsi signifikan (&gt;10%). ▲ = naik signifikan (&gt;5% dari bulan sebelumnya). Diurutkan dari porsi rata-rata tertinggi.</p>
+      </div>
+      <div class="panel">
+        <h2>Pemakaian per gedung &amp; area</h2>
+        <p class="sub" id="useSub"></p>
+        <div class="scroll"><table id="useTable"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-analisa" data-panel="analisa" hidden>
+    <div style="display:grid;gap:18px">
+      <div class="panel">
+        <h2>Intensitas pemakaian air per gedung</h2>
+        <p class="sub" id="anSub"></p>
+        <div class="defs">
+          <div><b>m³/jam kerja</b> = pemakaian gedung ÷ (hari kerja × jam kerja per hari)</div>
+          <div><b>L/karyawan/hari</b> = pemakaian gedung × 1.000 ÷ (karyawan × hari kerja)</div>
+          <div><b>L/unit produksi</b> = pemakaian gedung × 1.000 ÷ total produksi gedung</div>
+          <div><b>L/USD</b> = pemakaian gedung × 1.000 ÷ nilai produksi gedung (USD)</div>
+        </div>
+      </div>
+      <div class="kpis" id="anKpis"></div>
+      <div class="panel">
+        <div class="scroll"><table id="anTable"></table></div>
+        <p class="note" id="anNote" style="margin:10px 0 0"></p>
+      </div>
+      <div class="grid2">
+        <div class="panel">
+          <div class="bar" style="justify-content:space-between;margin-bottom:10px">
+            <h2 style="margin:0">Perbandingan antar gedung</h2>
+            <select id="anMetric" aria-label="Indikator"></select>
+          </div>
+          <div class="hbar" id="anBars"></div>
+          <p class="note" style="margin:10px 0 0">Oranye = di atas rata-rata gedung pada bulan ini.</p>
+        </div>
+        <div class="panel trend">
+          <div class="bar" style="justify-content:space-between;margin-bottom:10px">
+            <h2 style="margin:0">Tren per gedung</h2>
+            <select id="anBld" aria-label="Gedung"></select>
+          </div>
+          <div id="anTrend"></div>
+          <p class="note" id="anTrendNote" style="margin:6px 0 0"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-balance" data-panel="balance" hidden>
+    <div class="panel">
+      <div class="bar" style="justify-content:space-between;margin-bottom:12px">
+        <div>
+          <h2>Clean Water Balance Chart</h2>
+          <p class="sub" style="margin:0">Cooling Tower 1, Dipping/Chiller dan QIP sudah termasuk di Building F, jadi tidak ditampilkan.</p>
+        </div>
+        <div class="bar">
+          <div class="seg" role="group" aria-label="Satuan chart">
+            <button type="button" id="wbMonthly" aria-pressed="true">Bulanan</button>
+            <button type="button" id="wbDaily" aria-pressed="false">Rata-rata harian</button>
+          </div>
+          <button type="button" class="btn ghost" id="wbDownload" hidden>Unduh SVG</button>
+        </div>
+      </div>
+      <div class="wb" id="wb"></div>
+    </div>
+  </section>
+
+  <section id="tab-data" data-panel="data" hidden>
+    <div class="panel">
+      <div class="bar" style="justify-content:space-between;margin-bottom:12px">
+        <div>
+          <h2>Data per meter</h2>
+          <p class="sub" style="margin:0">Semua bulan tersimpan. Rata-rata harian = total bulan ÷ jumlah hari kalender.</p>
+        </div>
+        <div class="bar">
+          <div class="seg" role="group" aria-label="Tampilan data">
+            <button type="button" id="dtTotal" aria-pressed="true">Total (m³)</button>
+            <button type="button" id="dtDaily" aria-pressed="false">Rata-rata harian (m³/hari)</button>
+          </div>
+          <button type="button" class="btn ghost" id="csvDownload" hidden>Unduh CSV</button>
+        </div>
+      </div>
+      <div class="scroll"><table id="dataTable"></table></div>
+    </div>
+  </section>
+
+  <section id="tab-input" data-panel="input" hidden>
+    <div class="panel" id="importBox" hidden style="margin-bottom:18px">
+      <h2>Database masih kosong</h2>
+      <p class="sub">Impor data awal dari file <code>data/seed.json</code> (Sep 2025 – Okt 2026). Bulan yang sudah ada di database tidak akan ditimpa.</p>
+      <button type="button" class="btn" id="importBtn">Impor data awal</button>
+    </div>
+    <form class="panel" id="inputForm" novalidate>
+      <h2>Input data bulanan</h2>
+      <p class="sub">Isi total pemakaian per meter dari baris "Total Penggunaan (m3)" di formulir bulan tersebut. Kosongkan kolom bila meter belum tercatat.</p>
+      <div class="bar" style="margin-bottom:14px">
+        <label for="inMonth">Bulan</label>
+        <input type="month" id="inMonth" required>
+        <span class="chip" id="inState"></span>
+      </div>
+      <div class="form-groups" id="inGroups"></div>
+      <div class="formfoot">
+        <button type="submit" class="btn" id="inSave">Simpan</button>
+        <span id="delWrap"><button type="button" class="btn danger" id="inDelete" hidden>Hapus bulan ini</button></span>
+        <span class="calc" id="inCalc"></span>
+      </div>
+      <p class="note" id="inPerm" hidden>Masuk dulu lewat menu kiri (email & password editor) untuk menyimpan atau menghapus data.</p>
+    </form>
+    <form class="panel" id="opsForm" novalidate style="margin-top:18px">
+      <h2>Data operasional per gedung</h2>
+      <p class="sub">Untuk analisa intensitas. Bulan mengikuti pilihan di atas (<span id="opsMonthLabel"></span>). Kolom yang dikosongkan tidak ikut dihitung.</p>
+      <div class="scroll"><table class="ops-table" id="opsTable"></table></div>
+      <div class="formfoot">
+        <button type="submit" class="btn" id="opsSave">Simpan data operasional</button>
+        <button type="button" class="btn ghost" id="opsCopy">Salin dari bulan sebelumnya</button>
+        <span class="chip" id="opsState"></span>
+      </div>
+    </form>
+  </section>
+</main>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+(function(){
+"use strict";
+// ---- Meter configuration -------------------------------------------------
+const GROUPS=[
+ {id:"src",name:"Sumber air",meters:[
+  ["w2","Sumur 2","Well 2"],["w4","Sumur 4","Well 4"],["w6","Sumur 6","Well 6"],["w7","Sumur 7","Well 7"],["w8","Sumur 8","Well 8"],
+  ["w11","Sumur 11","Well 11"],["w12","Sumur 12","Well 12"],["w13","Sumur 13","Well 13"],["pah","PAH (air hujan)","PAH (Rainwater)"]]},
+ {id:"bld",name:"Gedung",meters:[
+  ["bA","Building A","Building A","A1 + A2"],["bB","Building B","Building B","B1 + B2"],["bC","Building C","Building C","C1 + C2"],["bD","Building D","Building D","D1 + D2"],
+  ["bE","Building E","Building E","E1 + E2"],["bF","Building F","Building F","F1 + F2"],["bG","Building G","Building G","G1 + G2 + Degreasing"],["bH","Building H","Building H"],["bI","Building I","Building I","I1 + I2"]]},
+ {id:"area",name:"Area & fasilitas",meters:[
+  ["masjid","Masjid","Mosque"],["laminating","Laminating","Laminating"],["material","Material","Material"],["sablon","Sablon / Second Process","Sablon"],
+  ["kantin1","Kantin Depan (Kantin 1)","Canteen 1","meter 4 (Depan)"],["kantin2","Kantin Belakang (Kantin 2)","Canteen 2","meter 3 (Belakang)"],["csr","CSR","CSR","CSR 1 + 2"],
+  ["ct2","Cooling Tower 2","Cooling Tower"],["klinik","Klinik","Klinik"],["hydrant3","Hydrant 3","Hydrant","hanya meter Hydrant 3"],["mess","Mess","Mess","Mess 1 + 2 + 3"],["ro","RO","RO"],["office","Office (MO)","Main Office"]]},
+ {id:"incF",name:"Sudah termasuk di Building F",note:"Dicatat untuk referensi, tidak dihitung di pemakaian aktual.",meters:[
+  ["ct1","Cooling Tower 1","Cooling Tower 1"],["chiller","Chiller / Dipping","Chiller / Dipping"],["qip","QIP","QIP"]]}
+];
+const M={}; GROUPS.forEach(g=>g.meters.forEach(([k,id,en,hint])=>M[k]={k,id,en,hint,g:g.id}));
+const WELLS=["w2","w4","w6","w7","w8","w11","w12","w13"];
+const USAGE=GROUPS[1].meters.concat(GROUPS[2].meters).map(m=>m[0]);
+const MON_ID=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+const MON_EN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+// ---- State ---------------------------------------------------------------
+let db=null, canWrite=false, downloads=null;
+let months={};               // period -> {values:{}, ...}
+let periods=[];              // sorted asc
+let sel=null, wbDaily=false, dtDaily=false, loaded=false;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const daysIn=p=>{const[y,m]=p.split("-").map(Number);return new Date(y,m,0).getDate();};
+const label=p=>{const[y,m]=p.split("-").map(Number);return MON_ID[m-1]+" "+y;};
+const short=p=>{const[y,m]=p.split("-").map(Number);return MON_ID[m-1].slice(0,3)+" "+String(y).slice(2);};
+const v=(p,k)=>{const x=months[p]&&months[p].values?months[p].values[k]:null;return (x===null||x===undefined||x==="")?null:Number(x);};
+const sum=(p,keys)=>keys.reduce((a,k)=>a+(v(p,k)||0),0);
+const gw=p=>sum(p,WELLS), usage=p=>sum(p,USAGE);
+const fmt=(n,d)=>n===null||n===undefined||isNaN(n)?"–":n.toLocaleString("id-ID",{minimumFractionDigits:d||0,maximumFractionDigits:d||0});
+
+function toast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>t.hidden=true,2600);}
+function setStatus(msg,err){const s=$("status");s.textContent=msg;s.classList.toggle("err",!!err);}
+
+// ---- Routing -------------------------------------------------------------
+const TABS=["ringkasan","analisa","balance","data","input"];
+function route(){
+  let t=(location.hash||"").slice(1); if(!TABS.includes(t)) t="ringkasan";
+  document.querySelectorAll("[data-panel]").forEach(s=>s.hidden=s.dataset.panel!==t);
+  document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.dataset.tab===t)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
+  $("periodBar").hidden=(t==="data"||t==="input"||!periods.length);
+}
+window.addEventListener("hashchange",route);
+
+// ---- Period selector -----------------------------------------------------
+function fillPeriods(){
+  const s=$("period"); const keep=sel;
+  s.innerHTML=periods.slice().reverse().map(p=>`<option value="${p}">${label(p)}</option>`).join("");
+  sel=periods.includes(keep)?keep:periods[periods.length-1]||null;
+  if(sel) s.value=sel;
+  $("periodDays").textContent=sel?daysIn(sel)+" hari kalender":"";
+}
+$("period").addEventListener("change",e=>{sel=e.target.value;$("periodDays").textContent=daysIn(sel)+" hari kalender";renderAll();});
+
+
+// ---- Ringkasan -----------------------------------------------------------
+function renderSummary(){
+  const k=$("kpis");
+  if(!sel){k.innerHTML=`<div class="panel empty" style="grid-column:1/-1">${loaded?'Belum ada data. Buka <a href="#input">Input Bulanan</a> untuk menambahkan bulan pertama.':'Memuat data…'}</div>`;
+    document.querySelectorAll("#tab-ringkasan .panel").forEach(x=>x.hidden=true);return;}
+  document.querySelectorAll("#tab-ringkasan .panel").forEach(x=>x.hidden=false);
+  const d=daysIn(sel), G=gw(sel), P=v(sel,"pah")||0, U=usage(sel), gap=G+P-U, pct=G+P?gap/(G+P)*100:0;
+  const prev=periods[periods.indexOf(sel)-1];
+  const delta=(a,b)=>{if(b===undefined||b===null||!b) return "";const c=(a-b)/b*100;return `<span class="chip ${c>0?'warn':'good'}">${c>0?'▲':'▼'} ${fmt(Math.abs(c),1)}% vs ${short(prev)}</span>`;};
+  const card=(lab,val,sw,extra)=>`<div class="kpi"><span class="lab">${sw?`<i class="sw" style="background:${sw}"></i>`:""}${lab}</span><span class="val">${fmt(val)} <small>m³</small></span><span class="day">${fmt(val/d,1)} m³/hari</span>${extra||""}</div>`;
+  k.innerHTML=card("Groundwater extraction",G,"var(--well)",prev?delta(G,gw(prev)):"")
+    +card("Air hujan (PAH)",P,"var(--rain)")
+    +card("Actual building usage",U,"var(--accent)",prev?delta(U,usage(prev)):"")
+    +`<div class="kpi"><span class="lab">Selisih (sumber − pemakaian)</span><span class="val">${fmt(gap)} <small>m³</small></span><span class="day">${fmt(gap/d,1)} m³/hari</span><span class="chip ${pct>25?'bad':pct>15?'warn':'good'}">${fmt(pct,1)}% dari total sumber</span></div>`;
+  renderTrend();
+  // wells
+  const wrows=WELLS.concat(["pah"]).map(key=>{const x=v(sel,key);return {key,x};});
+  const wmax=Math.max(1,...wrows.map(r=>r.x||0));
+  $("wellSub").textContent=label(sel)+" · total bulan dan rata-rata harian";
+  $("wellTable").innerHTML=`<thead><tr><th>Sumber</th><th>m³/bulan</th><th>m³/hari</th></tr></thead><tbody>`+
+    wrows.map(r=>`<tr><td>${esc(M[r.key].id)}</td><td class="num ${r.x===null?'na':''}"><div class="barcell"><i style="width:${(r.x||0)/wmax*80}px;background:${r.key==='pah'?'var(--rain)':'var(--well)'}"></i>${r.x===null?'n/a':fmt(r.x)}</div></td><td class="num">${r.x===null?'–':fmt(r.x/d,1)}</td></tr>`).join("")+
+    `<tr class="tot"><td>Total sumur</td><td class="num">${fmt(G)}</td><td class="num">${fmt(G/d,1)}</td></tr></tbody>`;
+  // usage
+  $("useSub").textContent=label(sel)+(prev?" · perubahan dibanding "+label(prev):"");
+  const rows=USAGE.map(key=>({key,x:v(sel,key),p:prev?v(prev,key):null})).sort((a,b)=>(b.x||0)-(a.x||0));
+  const umax=Math.max(1,...rows.map(r=>r.x||0));
+  $("useTable").innerHTML=`<thead><tr><th>Gedung / area</th><th>m³/bulan</th><th>m³/hari</th><th>% pemakaian</th><th>vs bulan lalu</th></tr></thead><tbody>`+
+    rows.map(r=>{let ch="–";if(r.p){const c=((r.x||0)-r.p)/r.p*100;ch=`<span class="${c>0?'up':'down'}">${c>0?'+':''}${fmt(c,1)}%</span>`;}
+      const flag=(r.p&&r.x!==null&&r.x<r.p*0.1)?' <span class="chip bad" title="Turun lebih dari 90% dari bulan lalu">cek meter</span>':'';
+      const sigf=((U&&(r.x||0)/U*100>SIG)?' <span class="chip sig">Porsi &gt;10%</span>':'')+((r.p&&r.x!==null&&(r.x-r.p)/r.p*100>RISE)?' <span class="chip rise">Naik &gt;5%</span>':'');
+      return `<tr><td>${esc(M[r.key].id)}${sigf}${flag}</td><td class="num"><div class="barcell"><i style="width:${(r.x||0)/umax*90}px"></i>${fmt(r.x)}</div></td><td class="num">${r.x===null?'–':fmt(r.x/d,1)}</td><td class="num">${U?fmt((r.x||0)/U*100,1):'–'}%</td><td class="num">${ch}</td></tr>`;}).join("")+
+    `<tr class="tot"><td>Total pemakaian aktual</td><td class="num">${fmt(U)}</td><td class="num">${fmt(U/d,1)}</td><td class="num">100%</td><td></td></tr></tbody>`;
+}
+
+function renderTrend(){
+  const W=640,H=260,pl=56,pr=26,pt=14,pb=34; const n=periods.length;
+  const series=[["Groundwater extraction","var(--well)",gw],["PAH","var(--rain)",p=>v(p,"pah")||0],["Actual usage","var(--accent)",usage]];
+  const max=Math.max(1,...periods.flatMap(p=>series.map(s=>s[2](p))));
+  const step=Math.pow(10,Math.floor(Math.log10(max)));const top=Math.ceil(max/(step/2))*(step/2);
+  const x=i=>pl+(n<=1?(W-pl-pr)/2:i*(W-pl-pr)/(n-1)); const y=val=>pt+(H-pt-pb)*(1-val/top);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tren bulanan pengambilan dan pemakaian air">`;
+  for(let i=0;i<=4;i++){const val=top*i/4;s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(val)}" y2="${y(val)}" stroke="var(--line)" stroke-width="1"/><text x="${pl-6}" y="${y(val)+4}" text-anchor="end" font-size="10" fill="var(--muted)" font-family="IBM Plex Mono,monospace">${fmt(val)}</text>`;}
+  periods.forEach((p,i)=>{if(n>8&&i%2&&i!==n-1)return;s+=`<text x="${x(i)}" y="${H-12}" text-anchor="middle" font-size="10" fill="var(--muted)">${short(p)}</text>`;});
+  series.forEach(([nm,c,f])=>{
+    const pts=periods.map((p,i)=>x(i)+","+y(f(p))).join(" ");
+    if(nm==="Actual usage") s+=`<polygon points="${x(0)},${y(0)} ${pts} ${x(n-1)},${y(0)}" fill="${c}" opacity=".08"/>`;
+    s+=`<polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2.2"/>`;
+    periods.forEach((p,i)=>{s+=`<circle cx="${x(i)}" cy="${y(f(p))}" r="${p===sel?4.5:2.5}" fill="${p===sel?c:'var(--surface)'}" stroke="${c}" stroke-width="1.5"><title>${nm} · ${label(p)}: ${fmt(f(p))} m³</title></circle>`;});
+  });
+  const si=periods.indexOf(sel); if(si>=0) s+=`<line x1="${x(si)}" x2="${x(si)}" y1="${pt}" y2="${H-pb}" stroke="var(--muted)" stroke-dasharray="3 3" stroke-width="1"/>`;
+  $("trend").innerHTML=s+"</svg>";
+  $("trendLegend").innerHTML=series.map(([nm,c])=>`<span style="--c:${c}">${nm}</span>`).join("");
+}
+
+// ---- Water balance chart ---------------------------------------------------
+const RIGHT=["bA","bB","masjid","laminating","material","sablon","kantin1","csr","bG","bF","ct2","bE","bD","bC","bH","bI","klinik","kantin2","hydrant3","mess","ro","office"];
+function wbSVG(p,daily,forExport){
+  const d=daysIn(p), div=daily?d:1, unit=daily?"day":"month";
+  const [y,m]=p.split("-").map(Number);
+  const C=forExport?{ink:"#000",bg:"#fff",line:"#000",plan:"#00A0E0"}:{ink:"var(--ink)",bg:"var(--surface)",line:"var(--ink)",plan:"var(--plan)"};
+  const F=x=>x===null?"n/a":(daily?fmt(x/div,1):fmt(x));
+  const U=`m<tspan baseline-shift="super" font-size="10">3</tspan>/${unit}`;
+  const o=[]; const A=s=>o.push(s);
+  const T=(x,yy,t,opt)=>A(`<text x="${x}" y="${yy}" text-anchor="${(opt&&opt.a)||'middle'}" font-size="${(opt&&opt.s)||16}" ${opt&&opt.b?'font-weight="bold"':''} fill="${(opt&&opt.c)||C.ink}" font-family="Arial,Helvetica,sans-serif">${t}</text>`);
+  const box=(x,yy,w,h,l1,l2,fill,txt)=>{A(`<rect x="${x}" y="${yy}" width="${w}" height="${h}" fill="${fill||C.bg}" stroke="${C.line}" stroke-width="1.2"/>`);
+    if(l2===undefined)T(x+w/2,yy+h/2+6,l1,{c:txt});else{T(x+w/2,yy+h/2-4,l1,{c:txt});T(x+w/2,yy+h/2+16,l2,{c:txt});}};
+  const L=(x1,y1,x2,y2,arr,col)=>A(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col||C.line}" stroke-width="1.2" ${arr?`marker-end="url(#ar${forExport?'x':''})"`:""}/>`);
+  T(584,37,"CLEAN WATER BALANCE CHART",{s:24,b:1});
+  T(85,95,`Period : ${MON_EN[m-1]} ${y}${daily?` — Daily Average (${d} days)`:""}`,{a:"start",s:19,b:1});
+  const G=gw(p),P=v(p,"pah"),Us=usage(p);
+  [["Groundwater Extraction",G],["Rainwater (PAH)",P],["Actual Building Usage",Us]].forEach(([lab,val],i)=>{const y0=104+i*44;
+    A(`<rect x="85" y="${y0}" width="220" height="44" fill="${C.bg}" stroke="${C.line}" stroke-width="1.2"/><rect x="305" y="${y0}" width="80" height="44" fill="${C.bg}" stroke="${C.line}" stroke-width="1.2"/><rect x="385" y="${y0}" width="123" height="44" fill="${C.bg}" stroke="${C.line}" stroke-width="1.2"/>`);
+    T(195,y0+28,lab,{s:17,b:1});T(345,y0+28,F(val),{s:17});T(446,y0+28,U,{s:17});});
+  const cy=i=>228+i*62.6+25;
+  RIGHT.forEach((k,i)=>{box(900,228+i*62.6,150,50,M[k].en,`${F(v(p,k))} ${U}`);L(750,cy(i),898,cy(i),true);});
+  const GW="#92D050",GWI="#1b2a10";
+  const well=(yy,k)=>box(87,yy,163,75,M[k].en,`${F(v(p,k))} ${U}`,GW,GWI);
+  const gt=yy=>box(462,yy,163,75,"GROUNDTANK");
+  well(280,"w2");gt(280);L(250,317,460,317,1);L(625,317,750,317);L(750,cy(0),750,317);
+  well(491,"w12");gt(491);L(250,528,460,528,1);L(625,528,750,528);L(750,cy(2),750,cy(7));L(543,491,543,356,1);
+  well(578,"w7");
+  box(87,715,163,75,"PAH (Rainwater)",`${F(P)} ${U}`,"#9DC3E6","#0d2238");
+  well(828,"w6");well(916,"w11");gt(828);
+  L(250,752,308,752);L(250,865,308,865);L(250,953,308,953);L(308,752,308,953);L(308,865,460,865,1);L(625,865,750,865);L(750,cy(8),750,cy(13));
+  well(1203,"w8");gt(1203);L(250,1240,460,1240,1);L(625,1240,750,1240);L(750,cy(14),750,cy(18));
+  L(543,1203,543,905,1,C.plan);T(556,1059,"(Plan)",{a:"start"});
+  well(1428,"w4");well(1516,"w13");gt(1466);
+  L(250,1466,375,1466);L(250,1553,375,1553);L(375,1466,375,1553);L(375,1503,460,1503,1);L(625,1503,750,1503);L(750,cy(19),750,cy(21));
+  if(WELLS.some(k=>v(p,k)===null)) T(87,1612,"n/a = meter not recorded in this period",{a:"start",s:12,c:forExport?"#595959":"var(--muted)"});
+  T(1050,1640,`Source: FM.IMS.HWI.024-01 Formulir Pencatatan Data Air ${y}${daily?" · daily average = monthly total ÷ "+d+" calendar days":""}`,{a:"end",s:11,c:forExport?"#7f7f7f":"var(--muted)"});
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1169 1654" role="img" aria-label="Water balance chart ${label(p)}"><defs><marker id="ar${forExport?'x':''}" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 z" fill="${C.line}"/></marker></defs><rect x="1" y="1" width="1167" height="1652" fill="${C.bg}" stroke="${C.line}" stroke-width="1"/>${o.join("")}</svg>`;
+}
+function renderBalance(){
+  $("wb").innerHTML=sel?wbSVG(sel,wbDaily,false):`<p class="empty">${loaded?"Belum ada data untuk digambar.":"Memuat data…"}</p>`;
+}
+function seg(a,b,val){$(a).setAttribute("aria-pressed",String(!val));$(b).setAttribute("aria-pressed",String(val));}
+$("wbMonthly").onclick=()=>{wbDaily=false;seg("wbMonthly","wbDaily",false);renderBalance();};
+$("wbDaily").onclick=()=>{wbDaily=true;seg("wbMonthly","wbDaily",true);renderBalance();};
+$("wbDownload").onclick=async()=>{
+  if(!sel||!downloads)return;
+  const [y,m]=sel.split("-").map(Number);
+  try{await downloads.save({filename:`Water_Balance_Chart_${MON_EN[m-1]}_${y}${wbDaily?"_Daily":""}.svg`,data:new Blob([wbSVG(sel,wbDaily,true)],{type:"image/svg+xml"})});}
+  catch(e){toast("Unduhan dibatalkan atau tidak tersedia.");}
+};
+
+// ---- Data table ------------------------------------------------------------
+function renderData(){
+  const t=$("dataTable");
+  if(!periods.length){t.innerHTML=`<tbody><tr><td class="empty">${loaded?"Belum ada data.":"Memuat data…"}</td></tr></tbody>`;return;}
+  const dd=dtDaily, f=(x,p)=>x===null?'<td class="num na">–</td>':`<td class="num">${dd?fmt(x/daysIn(p),1):fmt(x)}</td>`;
+  let h=`<thead><tr><th>Meter</th>${periods.map(p=>`<th>${short(p)}</th>`).join("")}</tr></thead><tbody>`;
+  h+=`<tr><td>Jumlah hari</td>${periods.map(p=>`<td class="num">${daysIn(p)}</td>`).join("")}</tr>`;
+  GROUPS.forEach(g=>{
+    h+=`<tr class="grp"><td colspan="${periods.length+1}">${esc(g.name)}${g.note?" · "+esc(g.note):""}</td></tr>`;
+    g.meters.forEach(([k,id])=>{h+=`<tr><td>${esc(id)}</td>${periods.map(p=>f(v(p,k),p)).join("")}</tr>`;});
+    if(g.id==="src") h+=`<tr class="tot"><td>Total sumur</td>${periods.map(p=>f(gw(p),p)).join("")}</tr>`;
+    if(g.id==="area") h+=`<tr class="tot"><td>Pemakaian aktual (gedung + area)</td>${periods.map(p=>f(usage(p),p)).join("")}</tr>`;
+  });
+  t.innerHTML=h+"</tbody>";
+}
+$("dtTotal").onclick=()=>{dtDaily=false;seg("dtTotal","dtDaily",false);renderData();};
+$("dtDaily").onclick=()=>{dtDaily=true;seg("dtTotal","dtDaily",true);renderData();};
+$("csvDownload").onclick=async()=>{
+  if(!downloads||!periods.length)return;
+  const q=s=>`"${String(s).replace(/"/g,'""')}"`;
+  const rows=[["Periode","Jumlah hari",...Object.values(M).map(m=>m.id),"Total sumur","Pemakaian aktual"].map(q).join(",")];
+  periods.forEach(p=>rows.push([p,daysIn(p),...Object.keys(M).map(k=>v(p,k)??""),gw(p),usage(p)].join(",")));
+  try{await downloads.save({filename:"HWI_water_usage.csv",data:new Blob(["﻿"+rows.join("\r\n")],{type:"text/csv"})});}
+  catch(e){toast("Unduhan dibatalkan atau tidak tersedia.");}
+};
+
+// ---- Input form ------------------------------------------------------------
+function buildForm(){
+  $("inGroups").innerHTML=GROUPS.map(g=>`<fieldset><legend>${esc(g.name)}</legend>${g.note?`<p class="note" style="margin:0 0 6px">${esc(g.note)}</p>`:""}`+
+    g.meters.map(([k,id,en,hint])=>`<div class="frow"><label for="in_${k}">${esc(id)}</label><input type="number" min="0" step="any" inputmode="decimal" id="in_${k}" data-k="${k}">${hint?`<span class="hint">${esc(hint)}</span>`:""}</div>`).join("")+`</fieldset>`).join("");
+  $("inGroups").addEventListener("input",calcForm);
+}
+function readForm(){const o={};Object.keys(M).forEach(k=>{const el=$("in_"+k);o[k]=el.value===""?null:Number(el.value);});return o;}
+function calcForm(){
+  const o=readForm(), p=$("inMonth").value; const G=WELLS.reduce((a,k)=>a+(o[k]||0),0), U=USAGE.reduce((a,k)=>a+(o[k]||0),0);
+  $("inCalc").textContent=`Total sumur ${fmt(G)} m³ · pemakaian aktual ${fmt(U)} m³${p?` · ${daysIn(p)} hari`:""}`;
+}
+function loadForm(){
+  const p=$("inMonth").value; const ex=p&&months[p];
+  Object.keys(M).forEach(k=>{const x=ex?ex.values[k]:null;$("in_"+k).value=(x===null||x===undefined)?"":x;});
+  $("inState").textContent=!p?"Pilih bulan":ex?"Data sudah ada · menyimpan akan menimpa":"Bulan baru";
+  $("inDelete").hidden=!ex||!canWrite; resetDelete(); calcForm();
+}
+$("inMonth").addEventListener("change",loadForm);
+$("inputForm").addEventListener("submit",async e=>{
+  e.preventDefault(); const p=$("inMonth").value;
+  if(!/^\d{4}-\d{2}$/.test(p)){toast("Pilih bulan terlebih dahulu.");$("inMonth").focus();return;}
+  if(!db){toast("Database belum terhubung. Coba lagi sebentar.");return;}
+  const values=readForm();
+  if(Object.values(values).some(x=>x!==null&&(isNaN(x)||x<0))){toast("Isi angka 0 atau lebih.");return;}
+  $("inSave").disabled=true;
+  try{await db.collection("months").doc(p).set({period:p,values,updatedAt:new Date().toISOString()});toast(`${label(p)} tersimpan.`);sel=p;}
+  catch(err){ if(err&&(err.code==="invalid_argument"||err.code==="permission-denied")){canWrite=false;applyPerm();toast("Akun ini tidak punya izin menyimpan data.");}
+    else if(err&&err.code==="quota_exceeded") toast("Database penuh. Hapus data lama dulu.");
+    else toast("Gagal menyimpan. Periksa koneksi lalu coba lagi."); }
+  finally{$("inSave").disabled=!canWrite;}
+});
+function resetDelete(){$("delWrap").innerHTML='<button type="button" class="btn danger" id="inDelete">Hapus bulan ini</button>';const p=$("inMonth").value;$("inDelete").hidden=!(p&&months[p])||!canWrite;$("inDelete").onclick=askDelete;}
+function askDelete(){const p=$("inMonth").value;
+  $("delWrap").innerHTML=`<span class="confirm">Hapus data ${esc(label(p))}? <button type="button" class="btn danger" id="delYes">Ya, hapus</button><button type="button" class="btn ghost" id="delNo">Batal</button></span>`;
+  $("delNo").onclick=resetDelete;
+  $("delYes").onclick=async()=>{try{await db.collection("months").doc(p).delete();toast(`${label(p)} dihapus.`);}catch(e){toast("Gagal menghapus.");}resetDelete();loadForm();};
+}
+function applyPerm(){$("inSave").disabled=!canWrite;$("inPerm").hidden=canWrite;document.querySelectorAll("#inGroups input").forEach(i=>i.readOnly=!canWrite);resetDelete();}
+
+// ---- Operational data & intensity analysis -----------------------------------
+const BLD=GROUPS[1].meters.map(m=>m[0]);
+let ops={};  // period -> {buildings:{bA:{days,hours,emp,prod,unit}}}
+const op=(p,b,f)=>{const x=ops[p]&&ops[p].buildings&&ops[p].buildings[b]?ops[p].buildings[b][f]:null;return (x===null||x===undefined||x==="")?null:x;};
+const num=x=>x===null||x===undefined||x===""||isNaN(Number(x))?null:Number(x);
+function ind(p,b){
+  const use=v(p,b), days=num(op(p,b,"days")), hpd=num(op(p,b,"hours")), emp=num(op(p,b,"emp")), prod=num(op(p,b,"prod")), usd=num(op(p,b,"usd"));
+  const hrs=days&&hpd?days*hpd:null;
+  return {use,days,hpd,hrs,emp,prod,unit:op(p,b,"unit")||"unit",
+    perHour:use!==null&&hrs?use/hrs:null,
+    perEmp:use!==null&&emp&&days?use*1000/(emp*days):null,
+    perProd:use!==null&&prod?use*1000/prod:null,
+    usd, perUsd:use!==null&&usd?use*1000/usd:null};
+}
+const METRICS=[["perEmp","L/karyawan/hari",1],["perHour","m³/jam kerja",2],["perProd","L/unit produksi",2],["perUsd","L/USD",2]];
+$("anMetric").innerHTML=METRICS.map(([k,l])=>`<option value="${k}">${l}</option>`).join("");
+$("anBld").innerHTML=BLD.map(b=>`<option value="${b}">${M[b].id}</option>`).join("");
+$("anMetric").onchange=renderAnalysis; $("anBld").onchange=renderAnalysis;
+function renderAnalysis(){
+  const hasOps=sel&&ops[sel]&&ops[sel].buildings&&Object.keys(ops[sel].buildings).length;
+  const panels=document.querySelectorAll("#tab-analisa .panel:not(:first-child), #anKpis");
+  $("anSub").textContent=sel?label(sel)+" · "+daysIn(sel)+" hari kalender":"";
+  if(!hasOps){
+    $("anKpis").innerHTML=`<div class="panel empty" style="grid-column:1/-1">${!loaded?"Memuat data…":sel?`Belum ada data jam kerja, karyawan dan produksi untuk ${esc(label(sel))}. Isi di <a href="#input">Input Bulanan</a> → Data operasional per gedung.`:"Belum ada data."}</div>`;
+    document.querySelectorAll("#tab-analisa > div > .panel:not(:first-child), #tab-analisa .grid2").forEach(x=>x.hidden=true);return;}
+  document.querySelectorAll("#tab-analisa > div > .panel, #tab-analisa .grid2").forEach(x=>x.hidden=false);
+  const rows=BLD.map(b=>({b,...ind(sel,b)}));
+  // factory totals (buildings only + whole site)
+  const T=rows.reduce((a,r)=>{a.use+=r.use||0;a.emp+=r.emp||0;a.hrs+=r.hrs||0;if(r.emp&&r.days)a.manDays+=r.emp*r.days;return a;},{use:0,emp:0,hrs:0,manDays:0});
+  const site=usage(sel);
+  const prodUnits=[...new Set(rows.filter(r=>r.prod).map(r=>r.unit))];
+  $("anKpis").innerHTML=
+    `<div class="kpi"><span class="lab">Total karyawan (gedung A–I)</span><span class="val">${fmt(T.emp)} <small>orang</small></span><span class="day">${fmt(T.manDays)} hari-orang</span></div>`+
+    `<div class="kpi"><span class="lab">Gedung · L/karyawan/hari</span><span class="val">${T.manDays?fmt(T.use*1000/T.manDays,0):"–"} <small>L</small></span><span class="day">${fmt(T.use)} m³ pemakaian gedung</span></div>`+
+    `<div class="kpi"><span class="lab">Seluruh pabrik · L/karyawan/hari</span><span class="val">${T.manDays?fmt(site*1000/T.manDays,0):"–"} <small>L</small></span><span class="day">termasuk kantin, mess, RO, dll.</span></div>`+
+    `<div class="kpi"><span class="lab">Gedung · m³/jam kerja</span><span class="val">${T.hrs?fmt(T.use/T.hrs,2):"–"} <small>m³</small></span><span class="day">${fmt(T.hrs)} jam kerja gedung</span></div>`+
+    (()=>{const u=rows.filter(r=>r.usd);const tu=u.reduce((a,r)=>a+r.usd,0);const tw=u.reduce((a,r)=>a+(r.use||0),0);
+      return `<div class="kpi"><span class="lab">Gedung · L/USD</span><span class="val">${tu?fmt(tw*1000/tu,2):"–"} <small>L</small></span><span class="day">${tu?"USD "+fmt(tu)+" nilai produksi":"nilai produksi belum diisi"}</span></div>`;})();
+  const prev=periods[periods.indexOf(sel)-1];
+  const chg=(r,k)=>{if(!prev)return"";const q=ind(prev,r.b)[k];if(q===null||r[k]===null)return"";const c=(r[k]-q)/q*100;return ` <span class="${c>0?'up':'down'}" style="font-size:.75rem">${c>0?'+':''}${fmt(c,0)}%</span>`;};
+  $("anTable").innerHTML=`<thead><tr><th>Gedung</th><th>Pemakaian (m³)</th><th>Hari kerja</th><th>Jam/hari</th><th>Jam kerja</th><th>Karyawan</th><th>Produksi</th><th>m³/jam kerja</th><th>L/karyawan/hari</th><th>L/unit produksi</th><th>Nilai produksi (USD)</th><th>L/USD</th></tr></thead><tbody>`+
+    rows.map(r=>`<tr><td>${esc(M[r.b].id)}</td><td class="num">${fmt(r.use)}</td><td class="num">${r.days??"–"}</td><td class="num">${r.hpd??"–"}</td><td class="num">${fmt(r.hrs)}</td><td class="num">${fmt(r.emp)}</td><td class="num">${r.prod===null?"–":fmt(r.prod)+" "+esc(r.unit)}</td>`+
+      `<td class="num">${fmt(r.perHour,2)}${chg(r,"perHour")}</td><td class="num">${fmt(r.perEmp,1)}${chg(r,"perEmp")}</td><td class="num">${r.perProd===null?"–":fmt(r.perProd,2)+" L/"+esc(r.unit)}${chg(r,"perProd")}</td><td class="num">${r.usd===null?"–":fmt(r.usd)}</td><td class="num">${fmt(r.perUsd,2)}${chg(r,"perUsd")}</td></tr>`).join("")+
+    `<tr class="tot"><td>Total gedung A–I</td><td class="num">${fmt(T.use)}</td><td></td><td></td><td class="num">${fmt(T.hrs)}</td><td class="num">${fmt(T.emp)}</td><td class="num">${prodUnits.length===1?fmt(rows.reduce((a,r)=>a+(r.prod||0),0))+" "+esc(prodUnits[0]):"–"}</td><td class="num">${T.hrs?fmt(T.use/T.hrs,2):"–"}</td><td class="num">${T.manDays?fmt(T.use*1000/T.manDays,1):"–"}</td><td class="num">${prodUnits.length===1&&rows.some(r=>r.prod)?fmt(rows.filter(r=>r.prod).reduce((a,r)=>a+(r.use||0),0)*1000/rows.reduce((a,r)=>a+(r.prod||0),0),2)+" L/"+esc(prodUnits[0]):"–"}</td>${(()=>{const u=rows.filter(r=>r.usd);const tu=u.reduce((a,r)=>a+r.usd,0);const tw=u.reduce((a,r)=>a+(r.use||0),0);return `<td class="num">${tu?fmt(tu):"–"}</td><td class="num">${tu?fmt(tw*1000/tu,2):"–"}</td>`;})()}</tr></tbody>`;
+  $("anNote").textContent=(prev?"Persentase kecil = perubahan dibanding "+label(prev)+". ":"")+(prodUnits.length>1?"Satuan produksi antar gedung berbeda, jadi total L/unit produksi tidak dijumlahkan. ":"")+"L/unit produksi dan L/USD pada baris total hanya dari gedung yang mengisi produksi atau nilai produksi.";
+  // bars
+  const mk=$("anMetric").value, md=METRICS.find(m=>m[0]===mk);
+  const vals=rows.filter(r=>r[mk]!==null); const max=Math.max(0,...vals.map(r=>r[mk])); const avg=vals.length?vals.reduce((a,r)=>a+r[mk],0)/vals.length:0;
+  $("anBars").innerHTML=vals.length?rows.map(r=>`<span>${esc(M[r.b].id)}</span><div class="track"><div class="fill ${r[mk]!==null&&r[mk]>avg?'hi':''}" style="width:${r[mk]===null?0:r[mk]/max*100}%"></div></div><span class="num">${r[mk]===null?"–":fmt(r[mk],md[2])+(mk==="perProd"?" /"+esc(r.unit):"")}</span>`).join(""):`<p class="note" style="grid-column:1/-1">Belum ada data untuk indikator ini.</p>`;
+  // trend for building
+  const b=$("anBld").value; const ps=periods.filter(p=>ops[p]);
+  const W=640,H=230,pl=52,pr=26,pt=12,pb=30;
+  const ser=METRICS.map(([k,l,d],i)=>({k,l,d,c:["var(--accent)","var(--warn)","var(--well)","var(--bad)"][i],pts:ps.map(p=>ind(p,b)[k])}));
+  if(ps.length<2){$("anTrend").innerHTML=`<p class="note">Tren muncul setelah data operasional terisi minimal 2 bulan.</p>`;$("anTrendNote").textContent="";return;}
+  const x=i=>pl+i*(W-pl-pr)/(ps.length-1);
+  // each series normalised to its own max (0–100%) so the three units can share one chart
+  let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tren intensitas ${esc(M[b].id)}">`;
+  for(let i=0;i<=4;i++){const yy=pt+(H-pt-pb)*i/4;svg+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${pl-6}" y="${yy+4}" text-anchor="end" font-size="10" fill="var(--muted)">${100-i*25}%</text>`;}
+  ps.forEach((p,i)=>{svg+=`<text x="${x(i)}" y="${H-10}" text-anchor="middle" font-size="10" fill="var(--muted)">${short(p)}</text>`;});
+  ser.forEach(s=>{const mx=Math.max(0,...s.pts.filter(q=>q!==null));if(!mx)return;const y=q=>pt+(H-pt-pb)*(1-q/mx);
+    let d="";s.pts.forEach((q,i)=>{if(q===null)return;d+=(d&&s.pts[i-1]!==null?" L":" M")+x(i)+","+y(q);});
+    svg+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2.2"/>`;
+    s.pts.forEach((q,i)=>{if(q!==null)svg+=`<circle cx="${x(i)}" cy="${y(q)}" r="${ps[i]===sel?4.5:2.5}" fill="${ps[i]===sel?s.c:'var(--surface)'}" stroke="${s.c}" stroke-width="1.5"><title>${s.l} · ${label(ps[i])}: ${fmt(q,s.d)}</title></circle>`;});});
+  $("anTrend").innerHTML=svg+"</svg>"+`<div class="legend">${ser.map(s=>`<span style="--c:${s.c}">${s.l}</span>`).join("")}</div>`;
+  $("anTrendNote").textContent="Tiap garis diskalakan ke nilai tertingginya (100%) supaya tiga satuan bisa dibandingkan polanya. Arahkan kursor ke titik untuk melihat angkanya.";
+}
+
+// ---- Ops form ----------------------------------------------------------------
+const OPF=[["days","Hari kerja","1"],["hours","Jam kerja/hari","0.5"],["emp","Karyawan","1"],["prod","Total produksi","any"],["usd","Nilai produksi (USD)","any"]];
+function buildOpsForm(){
+  $("opsTable").innerHTML=`<thead><tr><th>Gedung</th>${OPF.map(f=>`<th>${f[1]}</th>`).join("")}<th>Satuan produksi</th></tr></thead><tbody>`+
+    BLD.map(b=>`<tr><td>${esc(M[b].id)}</td>${OPF.map(([f,l,st])=>`<td><input type="number" min="0" step="${st}" inputmode="decimal" id="op_${b}_${f}" aria-label="${esc(M[b].id)} ${l}"></td>`).join("")}<td><input type="text" class="unit" id="op_${b}_unit" aria-label="${esc(M[b].id)} satuan produksi" placeholder="pasang"></td></tr>`).join("")+"</tbody>";
+}
+function fillOps(src){BLD.forEach(b=>{OPF.forEach(([f])=>{const x=src&&src.buildings&&src.buildings[b]?src.buildings[b][f]:null;$(`op_${b}_${f}`).value=(x===null||x===undefined)?"":x;});
+  const u=src&&src.buildings&&src.buildings[b]?src.buildings[b].unit:"";$(`op_${b}_unit`).value=u||"";});}
+function loadOps(){const p=$("inMonth").value;$("opsMonthLabel").textContent=p?label(p):"pilih bulan";
+  fillOps(p&&ops[p]);$("opsState").textContent=!p?"":ops[p]?"Data sudah ada · menyimpan akan menimpa":"Belum ada data operasional";
+  $("opsSave").disabled=!canWrite;document.querySelectorAll("#opsTable input").forEach(i=>i.readOnly=!canWrite);}
+$("inMonth").addEventListener("change",loadOps);
+$("opsCopy").onclick=()=>{const p=$("inMonth").value;const prior=Object.keys(ops).filter(q=>!p||q<p).sort().pop();
+  if(!prior){toast("Belum ada bulan sebelumnya yang punya data operasional.");return;}fillOps(ops[prior]);
+  BLD.forEach(b=>{$(`op_${b}_prod`).value="";$(`op_${b}_usd`).value="";});toast(`Disalin dari ${label(prior)}. Produksi dikosongkan, isi angka bulan ini.`);};
+$("opsForm").addEventListener("submit",async e=>{e.preventDefault();const p=$("inMonth").value;
+  if(!/^\d{4}-\d{2}$/.test(p)){toast("Pilih bulan terlebih dahulu.");return;}
+  if(!db){toast("Database belum terhubung.");return;}
+  const buildings={};let bad=false;
+  BLD.forEach(b=>{const o={};OPF.forEach(([f])=>{const el=$(`op_${b}_${f}`);o[f]=el.value===""?null:Number(el.value);if(o[f]!==null&&(isNaN(o[f])||o[f]<0))bad=true;});
+    o.unit=$(`op_${b}_unit`).value.trim()||(o.prod!==null?"pasang":null);buildings[b]=o;});
+  if(bad){toast("Isi angka 0 atau lebih.");return;}
+  if(buildings&&BLD.some(b=>buildings[b].days>daysIn(p))){toast(`Hari kerja tidak boleh lebih dari ${daysIn(p)} hari.`);return;}
+  if(BLD.some(b=>buildings[b].hours>24)){toast("Jam kerja per hari maksimal 24.");return;}
+  $("opsSave").disabled=true;
+  try{await db.collection("ops").doc(p).set({period:p,buildings,updatedAt:new Date().toISOString()});toast(`Data operasional ${label(p)} tersimpan.`);}
+  catch(err){toast(err&&(err.code==="invalid_argument"||err.code==="permission-denied")?"Akun ini tidak punya izin menyimpan data.":"Gagal menyimpan. Coba lagi.");}
+  finally{$("opsSave").disabled=!canWrite;}});
+
+// ---- Render all ------------------------------------------------------------
+const SIG=10; // % of total actual usage
+const RISE=5; // % increase vs previous month
+const share=(p,k)=>{const U=usage(p);return U?(v(p,k)||0)/U*100:null;};
+const rise=(p,k)=>{const q=periods[periods.indexOf(p)-1];if(!q)return null;const a=v(p,k),b=v(q,k);if(a===null||!b)return null;return (a-b)/b*100;};
+function renderSig(){
+  if(!sel){$("sigNow").innerHTML="";$("sigTable").innerHTML="";return;}
+  const now=USAGE.filter(k=>share(sel,k)>SIG);
+  const top=USAGE.slice().sort((a,b)=>share(sel,b)-share(sel,a))[0];
+  $("sigNow").innerHTML=now.length
+    ?`<span class="chip sig">${now.length} signifikan</span> <span>${label(sel)}: ${now.map(k=>`<b>${esc(M[k].id)}</b> (${fmt(share(sel,k),1)}%)`).join(", ")}</span>`
+    :`<span class="chip good">Tidak ada porsi signifikan</span> <span class="note">${label(sel)}: porsi tertinggi ${esc(M[top].id)} ${fmt(share(sel,top),1)}% (batas 10%)</span>`;
+  const up=USAGE.filter(k=>rise(sel,k)>RISE).sort((a,b)=>rise(sel,b)-rise(sel,a));
+  const prv=periods[periods.indexOf(sel)-1];
+  $("riseNow").innerHTML=!prv?`<span class="note">Naik signifikan: tidak ada bulan sebelumnya untuk dibandingkan.</span>`
+    :up.length?`<span class="chip rise">${up.length} naik signifikan</span> <span>vs ${label(prv)}: ${up.map(k=>`<b>${esc(M[k].id)}</b> (+${fmt(rise(sel,k),1)}%)`).join(", ")}</span>`
+    :`<span class="chip good">Tidak ada kenaikan &gt;5%</span> <span class="note">vs ${label(prv)}</span>`;
+  const avg=k=>periods.reduce((a,p)=>a+(share(p,k)||0),0)/periods.length;
+  const rows=USAGE.slice().sort((a,b)=>avg(b)-avg(a));
+  const cnt=k=>periods.filter(p=>share(p,k)>SIG).length;
+  const rcnt=k=>periods.filter(p=>rise(p,k)>RISE).length;
+  $("sigTable").innerHTML=`<thead><tr><th>Gedung / area</th>${periods.map(p=>`<th${p===sel?' style="color:var(--ink)"':''}>${short(p)}</th>`).join("")}<th>Rata-rata</th><th>Bulan porsi &gt;10%</th><th>Bulan naik &gt;5%</th></tr></thead><tbody>`+
+    rows.map(k=>`<tr><td>${esc(M[k].id)}</td>${periods.map(p=>{const s=share(p,k);const rr=rise(p,k);return `<td class="num ${s>SIG?'sigcell':''}" title="${rr===null?'':'vs bulan lalu: '+(rr>0?'+':'')+fmt(rr,1)+'%'}">${s===null?'–':fmt(s,1)}${rr>RISE?'<span class="rise-mk">▲</span>':''}</td>`;}).join("")}<td class="num">${fmt(avg(k),1)}</td><td class="num">${cnt(k)?`<span class="chip sig">${cnt(k)}×</span>`:'0'}</td><td class="num">${rcnt(k)?`<span class="chip rise">${rcnt(k)}×</span>`:'0'}</td></tr>`).join("")+"</tbody>";
+}
+function renderAll(){renderSummary();renderSig();renderAnalysis();renderBalance();renderData();}
+
+// ---- Boot ------------------------------------------------------------------
+buildForm(); buildOpsForm(); route(); renderAll();
+const now=new Date(); $("inMonth").value=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0"); loadForm(); loadOps();
+
+(function(){
+  // Downloads: plain browser download (GitHub Pages)
+  downloads={save:async({filename,data})=>{const a=document.createElement("a");a.href=URL.createObjectURL(data);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);}};
+  $("wbDownload").hidden=false; $("csvDownload").hidden=false;
+  const cfg=window.FIREBASE_CONFIG;
+  if(!window.firebase||!cfg||!cfg.apiKey||/^ISI/.test(cfg.apiKey)){setStatus("Firebase belum dikonfigurasi. Isi file firebase-config.js.",true);loaded=true;renderAll();renderLogin(null);return;}
+  firebase.initializeApp(cfg);
+  const fs=firebase.firestore(), auth=firebase.auth(), PFX=window.COLLECTION_PREFIX||"wu_";
+  db={collection:n=>fs.collection(PFX+n)};
+  // ---- Login (editor) ----
+  window.__auth=auth;
+  auth.onAuthStateChanged(u=>{canWrite=!!u;renderLogin(u);applyPerm();loadOps();renderImport();});
+  let timer=setTimeout(()=>setStatus("Database belum bisa dijangkau. Data mungkin belum terbaru.",true),10000);
+  db.collection("months").onSnapshot(snap=>{
+    const next={}; snap.docs.forEach(d=>{const x=d.data();if(x&&/^\d{4}-\d{2}$/.test(d.id))next[d.id]={values:x.values||{},updatedAt:x.updatedAt};});
+    months=next; periods=Object.keys(months).sort(); loaded=true;
+    if(!snap.metadata.fromCache){clearTimeout(timer);const last=periods[periods.length-1];setStatus(periods.length?`${periods.length} bulan · ${label(periods[0])} – ${label(last)}`:"Belum ada data");}
+    fillPeriods(); route(); renderAll(); renderImport();
+    if(document.activeElement===null||!document.activeElement.closest||!document.activeElement.closest("#inputForm")) loadForm();
+  },err=>{clearTimeout(timer);loaded=true;setStatus("Gagal memuat data ("+(err&&err.code||"error")+"). Periksa aturan Firestore.",true);renderAll();});
+  db.collection("ops").onSnapshot(snap=>{const next={};snap.docs.forEach(d=>{const x=d.data();if(x&&/^\d{4}-\d{2}$/.test(d.id))next[d.id]={buildings:x.buildings||{}};});
+    ops=next;renderAnalysis();if(!document.activeElement||!document.activeElement.closest||!document.activeElement.closest("#opsForm"))loadOps();},()=>{});
+})();
+function renderLogin(u){
+  const box=$("loginBox");
+  if(!window.__auth){box.innerHTML="";return;}
+  if(u){box.innerHTML=`<span class="who">Editor: ${esc(u.email||"")}</span><button type="button" class="btn ghost" id="logoutBtn">Keluar</button>`;
+    $("logoutBtn").onclick=()=>window.__auth.signOut().then(()=>toast("Sudah keluar."));return;}
+  box.innerHTML=`<input type="email" id="lgEmail" placeholder="Email editor" autocomplete="username" aria-label="Email editor"><input type="password" id="lgPass" placeholder="Password" autocomplete="current-password" aria-label="Password"><button type="submit" class="btn">Masuk untuk input</button>`;
+  box.onsubmit=e=>{e.preventDefault();window.__auth.signInWithEmailAndPassword($("lgEmail").value.trim(),$("lgPass").value)
+    .then(()=>toast("Berhasil masuk."))
+    .catch(err=>toast(/password|credential|user/.test(err&&err.code||"")?"Email atau password salah.":"Gagal masuk ("+(err&&err.code||"error")+")."));};
+}
+function renderImport(){ $("importBox").hidden=!(canWrite&&loaded&&periods.length===0); }
+$("importBtn").onclick=async()=>{
+  if(!db||!canWrite)return; $("importBtn").disabled=true;
+  try{const seed=await (await fetch("data/seed.json",{cache:"no-store"})).json();let n=0;
+    for(const d of seed){if(months[d.period])continue;await db.collection("months").doc(d.period).set({period:d.period,values:d.values,updatedAt:new Date().toISOString()});n++;}
+    toast(`${n} bulan diimpor.`);}
+  catch(e){toast("Impor gagal. Pastikan sudah masuk dan file data/seed.json ada.");}
+  finally{$("importBtn").disabled=false;}
+};
+})();
+</script>
+
+</body></html>
